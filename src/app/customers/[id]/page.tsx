@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { IconBuilding, IconId, IconChartBar, IconUsers } from "@tabler/icons-react";
+import { IconBuilding, IconId, IconChartBar, IconShieldCheck, IconUsers } from "@tabler/icons-react";
 import {
   OpsDetailFacts,
   OpsDetailSection,
@@ -110,70 +110,6 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
             label: "Overview",
             icon: <IconId size={16} />,
             content: (
-              <>
-              {account?.manageable ? (
-                <OpsDetailSection title="Manage account status" kicker="Account">
-                  <p>
-                    This account is <Badge tone={toneForStatus(status)} dot>{status}</Badge>.
-                    {status === "CLOSED" ? " Closing is done by the customer; you can reopen it while the window is open." : " Changes sign the customer out, change how they sign in, and send them an email."}
-                  </p>
-                  {status === "CLOSED" ? (
-                    <p>
-                      {reopen.canReopen === true
-                        ? `Closed ${formatInstant(reopen.closedAt)}. It can be reopened until ${formatInstant(reopen.deadline)}.`
-                        : text(reopen, "blockedReason")}
-                    </p>
-                  ) : null}
-                  {account.canManage === true && targets.length > 0 ? (
-                    <AccountStatusManager partyId={id} status={status} targets={targets} />
-                  ) : account.canManage !== true ? (
-                    <small className="ops-inline-note">You need the customers.manage permission to change account status.</small>
-                  ) : null}
-                  {history.length > 0 ? (
-                    <DataTable
-                      columns={[
-                        { key: "at", header: "When", render: (event) => formatInstant(event.at) },
-                        { key: "change", header: "Change", render: (event) => `${text(event, "from")} → ${text(event, "to")}` },
-                        { key: "admin", header: "By", render: (event) => text(event, "admin") },
-                        { key: "reason", header: "Reason (internal)", render: (event) => text(event, "reason") },
-                        { key: "notified", header: "Emailed", render: (event) => (event.customerNotified === true ? "Yes" : "No") },
-                      ]}
-                      rows={history}
-                      getKey={(event) => `${text(event, "at")}-${text(event, "to")}`}
-                      empty={<EmptyState compact title="No changes yet" description="Status changes made here are listed with who made them." />}
-                    />
-                  ) : null}
-                </OpsDetailSection>
-              ) : null}
-              {account?.manageable ? (
-                <OpsDetailSection title="Registration origin" kicker="Account">
-                  {origin ? (
-                    <OpsDetailFacts
-                      items={[
-                        { label: "Registered", value: formatInstant(origin.registeredAt) },
-                        { label: "Method", value: `${text(origin, "method")} · ${text(origin, "channel")}` },
-                        { label: "IP address", value: text(origin, "ipAddress") },
-                        { label: "Location", value: [text(origin, "city"), text(origin, "region"), text(origin, "country")].filter((part) => part !== "—").join(", ") || (text(origin, "locationLookup") === "—" ? "—" : `Not resolved (${text(origin, "locationLookup")})`) },
-                        { label: "Network flags", value: networkFlags(origin) },
-                        { label: "Browser / app client", value: text(origin, "browser") },
-                        { label: "Operating system", value: text(origin, "operatingSystem") },
-                        { label: "Device", value: [text(origin, "deviceType"), text(origin, "deviceModel")].filter((part) => part !== "—").join(" · ") || "—" },
-                        { label: "App version", value: text(origin, "appVersion") },
-                        { label: "Device id", value: text(origin, "deviceId") },
-                        { label: "Language", value: text(origin, "locale") },
-                        { label: "Time zone", value: text(origin, "timezone") },
-                        { label: "Signed up on", value: text(origin, "origin") },
-                        { label: "Came from", value: text(origin, "referer") },
-                        { label: "Forwarded for", value: text(origin, "forwardedFor") },
-                        { label: "Client hints", value: text(origin, "clientHints") },
-                        { label: "User agent", value: text(origin, "userAgent") },
-                      ]}
-                    />
-                  ) : (
-                    <EmptyState compact title="Not recorded" description="This customer registered before sign-up origin was captured." />
-                  )}
-                </OpsDetailSection>
-              ) : null}
               <OpsDetailSection title="Profile">
                 <OpsDetailFacts
                   items={[
@@ -206,7 +142,6 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                   ]}
                 />
               </OpsDetailSection>
-              </>
             ),
           },
           ...(isOrg ? [{
@@ -305,6 +240,78 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
               </OpsDetailSection>
             ),
           },
+          ...(account?.manageable ? [{
+            id: "account",
+            label: "Account",
+            icon: <IconShieldCheck size={16} />,
+            content: (
+              <>
+              {account?.manageable ? (
+                <OpsDetailSection title="Manage account status" kicker="Account">
+                  <p>
+                    This account is <Badge tone={toneForStatus(status)} dot>{status}</Badge>.
+                    {status === "CLOSED" ? " Closing is done by the customer; you can reopen it while the window is open." : " Changes sign the customer out, change how they sign in, and send them an email."}
+                  </p>
+                  {status === "CLOSED" ? (
+                    <p>
+                      {reopen.canReopen === true
+                        ? `Closed ${formatInstant(reopen.closedAt)}. It can be reopened until ${formatInstant(reopen.deadline)}.`
+                        : text(reopen, "blockedReason")}
+                    </p>
+                  ) : null}
+                  {account.canManage === true && targets.length > 0 ? (
+                    <AccountStatusManager partyId={id} status={status} targets={targets} />
+                  ) : account.canManage !== true ? (
+                    <small className="ops-inline-note">You need the customers.manage permission to change account status.</small>
+                  ) : null}
+                  {history.length > 0 ? (
+                    <DataTable
+                      columns={[
+                        { key: "at", header: "When", render: (event) => formatInstant(event.at) },
+                        { key: "change", header: "Change", render: (event) => `${text(event, "from")} → ${text(event, "to")}` },
+                        { key: "admin", header: "By", render: (event) => text(event, "admin") },
+                        { key: "reason", header: "Reason (internal)", render: (event) => text(event, "reason") },
+                        { key: "notified", header: "Emailed", render: (event) => (event.customerNotified === true ? "Yes" : "No") },
+                      ]}
+                      rows={history}
+                      getKey={(event) => `${text(event, "at")}-${text(event, "to")}`}
+                      empty={<EmptyState compact title="No changes yet" description="Status changes made here are listed with who made them." />}
+                    />
+                  ) : null}
+                </OpsDetailSection>
+              ) : null}
+              {account?.manageable ? (
+                <OpsDetailSection title="Registration origin" kicker="Account">
+                  {origin ? (
+                    <OpsDetailFacts
+                      items={[
+                        { label: "Registered", value: formatInstant(origin.registeredAt) },
+                        { label: "Method", value: `${text(origin, "method")} · ${text(origin, "channel")}` },
+                        { label: "IP address", value: text(origin, "ipAddress") },
+                        { label: "Location", value: [text(origin, "city"), text(origin, "region"), text(origin, "country")].filter((part) => part !== "—").join(", ") || (text(origin, "locationLookup") === "—" ? "—" : `Not resolved (${text(origin, "locationLookup")})`) },
+                        { label: "Network flags", value: networkFlags(origin) },
+                        { label: "Browser / app client", value: text(origin, "browser") },
+                        { label: "Operating system", value: text(origin, "operatingSystem") },
+                        { label: "Device", value: [text(origin, "deviceType"), text(origin, "deviceModel")].filter((part) => part !== "—").join(" · ") || "—" },
+                        { label: "App version", value: text(origin, "appVersion") },
+                        { label: "Device id", value: text(origin, "deviceId") },
+                        { label: "Language", value: text(origin, "locale") },
+                        { label: "Time zone", value: text(origin, "timezone") },
+                        { label: "Signed up on", value: text(origin, "origin") },
+                        { label: "Came from", value: text(origin, "referer") },
+                        { label: "Forwarded for", value: text(origin, "forwardedFor") },
+                        { label: "Client hints", value: text(origin, "clientHints") },
+                        { label: "User agent", value: text(origin, "userAgent") },
+                      ]}
+                    />
+                  ) : (
+                    <EmptyState compact title="Not recorded" description="This customer registered before sign-up origin was captured." />
+                  )}
+                </OpsDetailSection>
+              ) : null}
+              </>
+            ),
+          }] : []),
         ]}
       />
     </OpsShell>
