@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OpsShell } from "@/components/ops-shell";
 import { PageNav } from "@/components/page-nav";
+import { PeriodStats, parsePeriodCounts } from "@/components/period-stats";
 import { ViewLink } from "@/components/view-link";
 import { DataTable, TablePerson } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/primitives";
@@ -9,6 +10,7 @@ import { EmptyState } from "@/components/ui/status-state";
 import { PERMISSIONS } from "@/lib/admin-access";
 import { loadPage } from "@/lib/admin-load";
 import { adminBackend, requireAdmin } from "@/lib/admin-session.server";
+import { responseBody } from "@/lib/backend";
 import { formatInstant, initials, text, toneForStatus } from "@/lib/values";
 import { FilterForm, FilterSubmit } from "@/components/filter-form";
 
@@ -32,7 +34,15 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
   if (q) query.set("q", q);
   if (status) query.set("status", status);
 
-  const response = await adminBackend(token, `/v1/admin/customers?${query}`);
+  const filters = new URLSearchParams();
+  if (q) filters.set("q", q);
+  if (status) filters.set("status", status);
+  const [response, statsResponse] = await Promise.all([
+    adminBackend(token, `/v1/admin/customers?${query}`),
+    adminBackend(token, `/v1/admin/customers/stats${filters.size ? `?${filters}` : ""}`),
+  ]);
+  const stats = statsResponse.ok ? parsePeriodCounts(await responseBody(statsResponse)) : null;
+  const scope = [q ? `matching “${q}”` : "", status ? `${status.toLowerCase()} only` : ""].filter(Boolean).join(" · ") || "All customers";
   const load = await loadPage(response, { page, size });
   const rows = load.rows;
   const data = load.data;
@@ -65,10 +75,15 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
             <option value="ACTIVE">Active</option>
             <option value="DISABLED">Disabled</option>
             <option value="PENDING">Pending</option>
+            <option value="RESTRICTED">Restricted</option>
+            <option value="SUSPENDED">Suspended</option>
+            <option value="CLOSED">Closed</option>
           </select>
         </label>
         <FilterSubmit />
       </FilterForm>
+
+      <PeriodStats title="New customers" counts={stats} scope={scope} />
 
       <section className="ops-panel">
         {!load.ok ? (
