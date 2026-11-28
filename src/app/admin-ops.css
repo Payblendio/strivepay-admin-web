@@ -2148,3 +2148,40 @@
 .ops-bulk-bar strong { margin-right: 6px; font-size: 13px; }
 
 .ops-row-check { width: 16px; height: 16px; cursor: pointer; accent-color: #087f91; }
+
+/* Customers: search, status and Add customer share one row; the row wraps only on narrow screens. */
+.ops-customers-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+}
+
+.ops-customers-bar > .ops-toolbar {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.ops-customers-bar .ops-toolbar .sp-field:first-child {
+  flex: 0 1 300px;
+  min-width: min(100%, 200px);
+}
+
+.ops-customers-bar .ops-toolbar .sp-field:nth-child(2) {
+  flex: 0 0 170px;
+  min-width: 150px;
+}
+
+.ops-customers-bar .ops-detail-links {
+  margin: 0 0 0 auto;
+}
+
+@media (max-width: 720px) {
+  .ops-customers-bar .ops-toolbar .sp-field:first-child,
+  .ops-customers-bar .ops-toolbar .sp-field:nth-child(2) {
+    flex: 1 1 100%;
+  }
+  .ops-customers-bar .ops-detail-links {
+    margin: 0;
+  }
+}

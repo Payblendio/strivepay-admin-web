@@ -67,6 +67,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
       title="Customers"
       copy="Search people and businesses on the platform."
     >
+      <div className="ops-customers-bar">
       <FilterForm>
         <label className="sp-field">
           <span>Search</span>
@@ -86,8 +87,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
         </label>
         <FilterSubmit />
       </FilterForm>
-
       {canManage ? <AddCustomerButton /> : null}
+      </div>
 
       <PeriodStats title="New customers" counts={stats} scope={scope} />
 
