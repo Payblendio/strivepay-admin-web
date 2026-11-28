@@ -2134,3 +2134,17 @@
   margin-bottom: 16px;
 }
 
+.ops-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid #9addE5;
+  background: #edfafd;
+  color: #0b1733;
+}
+
+.ops-bulk-bar strong { margin-right: 6px; font-size: 13px; }
+
+.ops-row-check { width: 16px; height: 16px; cursor: pointer; accent-color: #087f91; }

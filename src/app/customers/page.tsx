@@ -7,7 +7,9 @@ import { ViewLink } from "@/components/view-link";
 import { DataTable, TablePerson } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/primitives";
 import { EmptyState } from "@/components/ui/status-state";
-import { PERMISSIONS } from "@/lib/admin-access";
+import { AddCustomerButton } from "@/components/add-customer-button";
+import { BulkBar, RowCheck, SelectAllCheck, SelectionProvider } from "@/components/customer-selection";
+import { PERMISSIONS, hasPermission } from "@/lib/admin-access";
 import { loadPage } from "@/lib/admin-load";
 import { adminBackend, requireAdmin } from "@/lib/admin-session.server";
 import { responseBody } from "@/lib/backend";
@@ -46,6 +48,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
   const load = await loadPage(response, { page, size });
   const rows = load.rows;
   const data = load.data;
+  const canManage = hasPermission(principal.permissions, PERMISSIONS.customersManage);
+  const pageIds = rows.map((row) => text(row, "id")).filter((id) => id !== "");
 
   function hrefFor(nextPage: number) {
     const next = new URLSearchParams();
@@ -83,8 +87,12 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
         <FilterSubmit />
       </FilterForm>
 
+      {canManage ? <AddCustomerButton /> : null}
+
       <PeriodStats title="New customers" counts={stats} scope={scope} />
 
+      <SelectionProvider key={`${q}|${status}|${page}`}>
+      {canManage ? <BulkBar /> : null}
       <section className="ops-panel">
         {!load.ok ? (
           <EmptyState compact title="Customers unavailable" description={load.error} />
@@ -92,6 +100,12 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
           <>
             <DataTable
               columns={[
+            ...(canManage ? [{
+              key: "select",
+              header: "Select",
+              headerNode: <SelectAllCheck ids={pageIds} />,
+              render: (row: Record<string, unknown>) => <RowCheck id={text(row, "id")} label={text(row, "email") !== "—" ? text(row, "email") : text(row, "name")} />,
+            }] : []),
             {
               key: "customer",
               header: "Customer",
@@ -149,6 +163,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
           </>
         )}
       </section>
+      </SelectionProvider>
     </OpsShell>
   );
 }

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
-export type Column<Row> = { key: string; header: string; align?: "left" | "right" | "center"; render: (row: Row) => ReactNode };
+export type Column<Row> = { key: string; header: string; headerNode?: ReactNode; align?: "left" | "right" | "center"; render: (row: Row) => ReactNode };
 
 export function DataTable<Row>({ columns, rows, getKey, empty }: { columns: Column<Row>[]; rows: Row[]; getKey: (row: Row) => string; empty?: ReactNode }) {
   if (!rows.length) return <div className="table-empty">{empty ?? "No records found."}</div>;
-  return <div className="table-scroll"><table className="sp-table"><thead><tr>{columns.map(column => <th key={column.key} className={column.align ?? "left"}>{column.header}</th>)}</tr></thead><tbody>{rows.map(row => <tr key={getKey(row)}>{columns.map(column => <td key={column.key} className={column.align ?? "left"} data-label={column.header}>{column.render(row)}</td>)}</tr>)}</tbody></table></div>;
+  return <div className="table-scroll"><table className="sp-table"><thead><tr>{columns.map(column => <th key={column.key} className={column.align ?? "left"}>{column.headerNode ?? column.header}</th>)}</tr></thead><tbody>{rows.map(row => <tr key={getKey(row)}>{columns.map(column => <td key={column.key} className={column.align ?? "left"} data-label={column.header}>{column.render(row)}</td>)}</tr>)}</tbody></table></div>;
 }
 
 export function TablePerson({ initials, title, subtitle }: { initials: string; title: string; subtitle: string }) {
