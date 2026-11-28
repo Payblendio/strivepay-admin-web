@@ -174,40 +174,6 @@ export async function promptBulkAction({
   }
 }
 
-export type NewCustomerInput = { email: string; givenName: string; familyName: string; country: string; phoneE164: string };
-
-/** Form for an administrator to create a customer. Returns null when cancelled. */
-export async function promptNewCustomer(): Promise<NewCustomerInput | null> {
-  const Swal = await swal();
-  const field = (id: string, label: string, attrs = "") => `<label class="strivepay-swal-field">${label}<input id="${id}" class="swal2-input" autocomplete="off" ${attrs} /></label>`;
-  const paused = pauseOpenDialogs();
-  try {
-    const result = await Swal.fire({
-      title: "Add customer",
-      html: `<p>Creates a personal account and emails the customer a code to choose their password. Any email address is allowed here, including StrivePay addresses.</p>${field("nc-email", "Email address", 'type="email"')}${field("nc-given", "First name")}${field("nc-family", "Last name")}${field("nc-country", "Country (2 letters)", 'maxlength="2" value="NG"')}${field("nc-phone", "Phone (optional, +234…)")}`,
-      confirmButtonText: "Create customer",
-      showCancelButton: true,
-      cancelButtonText: "Cancel",
-      showCloseButton: true,
-      closeButtonHtml: "&times;",
-      buttonsStyling: false,
-      heightAuto: false,
-      reverseButtons: true,
-      customClass: SWAL_CLASSES,
-      preConfirm: () => {
-        const read = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value.trim() ?? "";
-        const value = { email: read("nc-email"), givenName: read("nc-given"), familyName: read("nc-family"), country: read("nc-country").toUpperCase(), phoneE164: read("nc-phone") };
-        if (!value.email || !value.givenName || !value.familyName) return Swal.showValidationMessage("Email, first name and last name are required");
-        if (!/^[A-Z]{2}$/.test(value.country)) return Swal.showValidationMessage("Country must be a two-letter code, for example NG");
-        return value;
-      },
-    });
-    return result.isConfirmed ? (result.value as NewCustomerInput) : null;
-  } finally {
-    resumeDialogs(paused);
-  }
-}
-
 /** A plain list dialog: a headline and one line per item. */
 export async function notifyList(title: string, lines: string[], tone: "success" | "warning" = "success") {
   const items = lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
