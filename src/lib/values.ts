@@ -112,7 +112,7 @@ export function transactionHeading(row: Record<string, unknown>) {
 export function toneForStatus(status: string) {
   const value = status.toUpperCase();
   if (["READY", "ACTIVE", "COMPLETE", "COMPLETED", "SETTLED", "SUCCESS", "SUCCEEDED", "PROCESSED", "PROCESS_COMPLETED", "EARNED", "PASSED", "OUTSIDE_TRANSFER_RECEIVED", "OUTSIDE_TRANSFER_APPROVED"].includes(value)) return "success" as const;
-  if (["PENDING", "PROCESSING", "EXECUTING", "FUNDING", "REVIEW", "COMPLIANCE_REVIEW", "REFUNDED", "ON_HOLD"].includes(value) || value.includes("PENDING")) return "warning" as const;
-  if (["FAILED", "DISABLED", "DEAD", "NOT_READY", "CRITICAL", "ERROR"].includes(value) || value.includes("FAIL")) return "danger" as const;
+  if (["PENDING", "PROCESSING", "EXECUTING", "FUNDING", "REVIEW", "COMPLIANCE_REVIEW", "REFUNDED", "ON_HOLD", "RESTRICTED"].includes(value) || value.includes("PENDING")) return "warning" as const;
+  if (["FAILED", "DISABLED", "DEAD", "NOT_READY", "CRITICAL", "ERROR", "SUSPENDED"].includes(value) || value.includes("FAIL")) return "danger" as const;
   return "neutral" as const;
 }
