@@ -10,6 +10,7 @@ import { PERMISSIONS } from "@/lib/admin-access";
 import { loadPage } from "@/lib/admin-load";
 import { adminBackend, requireAdmin } from "@/lib/admin-session.server";
 import { formatInstant, initials, text, toneForStatus } from "@/lib/values";
+import { FilterForm, FilterSubmit } from "@/components/filter-form";
 
 export const metadata: Metadata = { title: "Customers" };
 
@@ -52,7 +53,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
       title="Customers"
       copy="Search people and businesses on the platform."
     >
-      <form className="ops-toolbar" method="get">
+      <FilterForm>
         <label className="sp-field">
           <span>Search</span>
           <input type="search" name="q" defaultValue={q} placeholder="Name, email, or party id" />
@@ -66,8 +67,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
             <option value="PENDING">Pending</option>
           </select>
         </label>
-        <button className="sp-button primary medium" type="submit">Filter</button>
-      </form>
+        <FilterSubmit />
+      </FilterForm>
 
       <section className="ops-panel">
         {!load.ok ? (

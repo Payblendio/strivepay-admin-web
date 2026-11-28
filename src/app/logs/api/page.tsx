@@ -11,6 +11,7 @@ import { adminBackend, requireAdmin } from "@/lib/admin-session.server";
 import { responseBody } from "@/lib/backend";
 import type { AdminPage } from "@/lib/admin-types";
 import { asRecord, formatInstant, text, toneForStatus } from "@/lib/values";
+import { FilterForm, FilterSubmit } from "@/components/filter-form";
 
 export const metadata: Metadata = { title: "API requests" };
 
@@ -65,7 +66,7 @@ export default async function ApiRequestLogsPage({ searchParams }: { searchParam
       title="API requests"
       copy="Inbound and outbound HTTP traffic captured for investigation."
     >
-      <form className="ops-toolbar" method="get">
+      <FilterForm>
         <label className="sp-field">
           <span>Direction</span>
           <select name="direction" defaultValue={direction}>
@@ -86,8 +87,8 @@ export default async function ApiRequestLogsPage({ searchParams }: { searchParam
           <span>Correlation ID</span>
           <input name="correlationId" defaultValue={correlationId} placeholder="UUID from alert email" />
         </label>
-        <button className="sp-button primary medium" type="submit">Filter</button>
-      </form>
+        <FilterSubmit />
+      </FilterForm>
 
       <section className="ops-panel">
         {!loadOk ? (

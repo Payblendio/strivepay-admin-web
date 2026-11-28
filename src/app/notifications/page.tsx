@@ -12,6 +12,7 @@ import { hasPermission, PERMISSIONS } from "@/lib/admin-access";
 import { loadPage } from "@/lib/admin-load";
 import { adminBackend, requireAdmin } from "@/lib/admin-session.server";
 import { formatInstant, text, toneForStatus } from "@/lib/values";
+import { FilterForm, FilterSubmit } from "@/components/filter-form";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -54,7 +55,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       title="Notifications"
       copy="Outbound notification deliveries and retries."
     >
-      <form className="ops-toolbar" method="get">
+      <FilterForm>
         <label className="sp-field">
           <span>Channel</span>
           <select name="channel" defaultValue={channel}>
@@ -72,8 +73,8 @@ export default async function NotificationsPage({ searchParams }: { searchParams
             <option value="DELIVERED">DELIVERED</option>
           </select>
         </label>
-        <button className="sp-button primary medium" type="submit">Filter</button>
-      </form>
+        <FilterSubmit />
+      </FilterForm>
 
       <section className="ops-panel">
         {!load.ok ? (

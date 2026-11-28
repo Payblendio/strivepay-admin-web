@@ -14,6 +14,7 @@ import { adminBackend, requireAdmin } from "@/lib/admin-session.server";
 import { responseBody } from "@/lib/backend";
 import type { AdminPage } from "@/lib/admin-types";
 import { asRecord, asString, formatAmount, formatInstant, formatTransactionDirection, text, toneForStatus } from "@/lib/values";
+import { FilterForm, FilterSubmit } from "@/components/filter-form";
 
 export const metadata: Metadata = { title: "Transactions" };
 
@@ -70,7 +71,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       copy="Provider rails and NGN automatic conversions across the book."
     >
       <TransactionRealtimeRefresh />
-      <form className="ops-toolbar" method="get">
+      <FilterForm>
         <label className="sp-field">
           <span>Provider</span>
           <select name="provider" defaultValue={provider}>
@@ -107,7 +108,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           <span>Party</span>
           <input type="search" name="partyId" defaultValue={partyId} placeholder="Exact party UUID" autoComplete="off" />
         </label>
-        <button className="sp-button primary medium" type="submit">Filter</button>
+        <FilterSubmit />
         <CsvExportButton
           filename="transactions.csv"
           headers={["id", "provider", "type", "status", "source", "destination", "platformFee"]}
@@ -121,7 +122,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             String(row.fee_amount ?? row.feeAmount ?? ""),
           ])}
         />
-      </form>
+      </FilterForm>
 
       <section className="ops-panel">
         {failed ? (

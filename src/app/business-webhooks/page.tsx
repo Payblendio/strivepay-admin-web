@@ -11,6 +11,7 @@ import { adminBackend, requireAdmin } from "@/lib/admin-session.server";
 import { responseBody } from "@/lib/backend";
 import type { AdminPage } from "@/lib/admin-types";
 import { asRecord, formatInstant, text, toneForStatus } from "@/lib/values";
+import { FilterForm, FilterSubmit } from "@/components/filter-form";
 
 export const metadata: Metadata = { title: "Business webhooks" };
 
@@ -49,7 +50,7 @@ export default async function BusinessWebhooksPage({ searchParams }: { searchPar
       title="Business webhooks"
       copy="Outbound merchant webhook deliveries and retries."
     >
-      <form className="ops-toolbar" method="get">
+      <FilterForm>
         <label className="sp-field">
           <span>Status</span>
           <select name="status" defaultValue={status}>
@@ -60,8 +61,8 @@ export default async function BusinessWebhooksPage({ searchParams }: { searchPar
             <option value="DELIVERED">DELIVERED</option>
           </select>
         </label>
-        <button className="sp-button primary medium" type="submit">Filter</button>
-      </form>
+        <FilterSubmit />
+      </FilterForm>
 
       <section className="ops-panel">
         {!loadOk ? (

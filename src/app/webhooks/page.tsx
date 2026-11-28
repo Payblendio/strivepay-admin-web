@@ -11,6 +11,7 @@ import { API_URL, responseBody } from "@/lib/backend";
 import type { AdminPage } from "@/lib/admin-types";
 import { asRecord } from "@/lib/values";
 import { webhookHref, webhookProvider, type WebhookView } from "@/lib/webhooks";
+import { FilterForm, FilterSubmit } from "@/components/filter-form";
 
 export const metadata: Metadata = { title: "Webhooks" };
 
@@ -79,7 +80,7 @@ export default async function WebhooksPage({ searchParams }: { searchParams: Sea
         />
       ) : (
         <>
-          <form className="ops-toolbar" method="get">
+          <FilterForm>
             <input type="hidden" name="provider" value={provider} />
             <input type="hidden" name="view" value="logs" />
             <label className="sp-field">
@@ -99,8 +100,8 @@ export default async function WebhooksPage({ searchParams }: { searchParams: Sea
                 <option value="true">Errors only</option>
               </select>
             </label>
-            <button className="sp-button primary medium" type="submit">Filter</button>
-          </form>
+            <FilterSubmit />
+          </FilterForm>
           <section className="ops-panel">
             <h2>{config.label} logs</h2>
             {!logsOk ? (

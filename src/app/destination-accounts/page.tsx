@@ -11,6 +11,7 @@ import { PERMISSIONS } from "@/lib/admin-access";
 import { loadPage } from "@/lib/admin-load";
 import { adminBackend, requireAdmin } from "@/lib/admin-session.server";
 import { formatInstant, initials, text, toneForStatus } from "@/lib/values";
+import { FilterForm, FilterSubmit } from "@/components/filter-form";
 
 export const metadata: Metadata = { title: "Destination accounts" };
 
@@ -56,7 +57,7 @@ export default async function DestinationAccountsPage({ searchParams }: { search
       title="Destination accounts"
       copy="Settlement and NGN payout bank accounts used to send funds to customers."
     >
-      <form className="ops-toolbar" method="get">
+      <FilterForm>
         <label className="sp-field">
           <span>Search</span>
           <input type="search" name="q" defaultValue={q} placeholder="Owner name, party UUID, mask, or account id" />
@@ -74,8 +75,8 @@ export default async function DestinationAccountsPage({ searchParams }: { search
           <span>Party</span>
           <input type="search" name="partyId" defaultValue={partyId} placeholder="Exact party UUID" autoComplete="off" />
         </label>
-        <button className="sp-button primary medium" type="submit">Filter</button>
-      </form>
+        <FilterSubmit />
+      </FilterForm>
 
       <section className="ops-panel">
         {!load.ok ? (

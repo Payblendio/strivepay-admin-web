@@ -13,6 +13,7 @@ import { loadPage } from "@/lib/admin-load";
 import { adminBackend, requireAdmin } from "@/lib/admin-session.server";
 import { relatedHref } from "@/lib/related-href";
 import { formatAmount, formatInstant, text, toneForStatus } from "@/lib/values";
+import { FilterForm, FilterSubmit } from "@/components/filter-form";
 
 export const metadata: Metadata = { title: "Treasury" };
 
@@ -99,7 +100,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Sea
         <article className="ops-stat-card"><span>Page size</span><strong>{size}</strong><small>Tasks and alerts</small></article>
       </div>
 
-      <form className="ops-toolbar" method="get">
+      <FilterForm>
         <label className="sp-field">
           <span>Status</span>
           <select name="status" defaultValue={status}>
@@ -110,7 +111,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Sea
             <option value="CANCELLED">CANCELLED</option>
           </select>
         </label>
-        <button className="sp-button primary medium" type="submit">Filter</button>
+        <FilterSubmit />
         <CsvExportButton
           filename="treasury-tasks.csv"
           headers={["id", "type", "status", "direction", "asset", "required", "shortfall", "action"]}
@@ -125,7 +126,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Sea
             text(row, "action_required", "actionRequired"),
           ])}
         />
-      </form>
+      </FilterForm>
 
       {canManage ? (
         <section className="ops-panel">

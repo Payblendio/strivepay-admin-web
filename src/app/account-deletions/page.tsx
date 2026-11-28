@@ -9,6 +9,7 @@ import { hasPermission, PERMISSIONS } from "@/lib/admin-access";
 import { loadList } from "@/lib/admin-load";
 import { adminBackend, requireAdmin } from "@/lib/admin-session.server";
 import { formatInstant, text } from "@/lib/values";
+import { FilterForm, FilterSubmit } from "@/components/filter-form";
 
 export const metadata: Metadata = { title: "Account deletions" };
 
@@ -38,7 +39,7 @@ export default async function AccountDeletionsPage({ searchParams }: { searchPar
       title="Account deletions"
       copy="Accounts closed by customers. Remove personal data, keep regulated records for 5 years, then mark the request completed."
     >
-      <form className="ops-toolbar" method="get">
+      <FilterForm>
         <label className="sp-field">
           <span>Status</span>
           <select name="status" defaultValue={status}>
@@ -49,8 +50,8 @@ export default async function AccountDeletionsPage({ searchParams }: { searchPar
             <option value="CANCELLED">Cancelled</option>
           </select>
         </label>
-        <button className="sp-button primary medium" type="submit">Filter</button>
-      </form>
+        <FilterSubmit />
+      </FilterForm>
 
       <section className="ops-panel">
         {!load.ok ? (

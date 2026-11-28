@@ -8,6 +8,7 @@ import { PERMISSIONS } from "@/lib/admin-access";
 import { loadPage } from "@/lib/admin-load";
 import { adminBackend, requireAdmin } from "@/lib/admin-session.server";
 import { formatInstant, text } from "@/lib/values";
+import { FilterForm, FilterSubmit } from "@/components/filter-form";
 
 export const metadata: Metadata = { title: "Audit log" };
 
@@ -57,7 +58,7 @@ export default async function AuditLogsPage({ searchParams }: { searchParams: Se
       title="Audit log"
       copy="Recorded admin and customer actions across the platform."
     >
-      <form className="ops-toolbar" method="get">
+      <FilterForm>
         <label className="sp-field">
           <span>Actor type</span>
           <select name="actorType" defaultValue={actorType}>
@@ -67,8 +68,8 @@ export default async function AuditLogsPage({ searchParams }: { searchParams: Se
             <option value="CORPORATE_MEMBER">CORPORATE_MEMBER</option>
           </select>
         </label>
-        <button className="sp-button primary medium" type="submit">Filter</button>
-      </form>
+        <FilterSubmit />
+      </FilterForm>
 
       <section className="ops-panel">
         {!load.ok ? (

@@ -11,6 +11,7 @@ import { PERMISSIONS } from "@/lib/admin-access";
 import { loadPage } from "@/lib/admin-load";
 import { adminBackend, requireAdmin } from "@/lib/admin-session.server";
 import { formatInstant, text, toneForStatus } from "@/lib/values";
+import { FilterForm, FilterSubmit } from "@/components/filter-form";
 
 export const metadata: Metadata = { title: "Reconciliation" };
 
@@ -48,7 +49,7 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
       title="Reconciliation"
       copy="Provider mismatches waiting for ops review."
     >
-      <form className="ops-toolbar" method="get">
+      <FilterForm>
         <label className="sp-field">
           <span>Status</span>
           <select name="status" defaultValue={status}>
@@ -59,7 +60,7 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
             <option value="IGNORED">IGNORED</option>
           </select>
         </label>
-        <button className="sp-button primary medium" type="submit">Filter</button>
+        <FilterSubmit />
         <CsvExportButton
           filename="reconciliation.csv"
           headers={["id", "order", "provider", "severity", "status", "mismatch", "created"]}
@@ -73,7 +74,7 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
             String(row.created_at ?? row.createdAt ?? ""),
           ])}
         />
-      </form>
+      </FilterForm>
 
       <section className="ops-panel">
         {!load.ok ? (
